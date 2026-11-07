@@ -172,6 +172,41 @@ CREATE TABLE `t_history` (
                              KEY `idx_song_id` (`song_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='收听历史表';
 
+-- 4.4 下载记录表
+-- 音频文件不经过后端存储，这里只记录用户下载过哪首歌以及展示所需快照
+DROP TABLE IF EXISTS `t_download`;
+CREATE TABLE `t_download` (
+                              `id` BIGINT NOT NULL AUTO_INCREMENT,
+                              `user_id` BIGINT NOT NULL COMMENT '用户ID（逻辑关联认证库）',
+                              `song_id` BIGINT NOT NULL COMMENT '歌曲ID',
+                              `song_name` VARCHAR(150) DEFAULT NULL COMMENT '歌曲名（冗余）',
+                              `singer_name` VARCHAR(100) DEFAULT NULL COMMENT '歌手名（冗余）',
+                              `cover_url` VARCHAR(255) DEFAULT NULL COMMENT '封面（冗余）',
+                              `audio_url` VARCHAR(255) NOT NULL COMMENT '音频地址（冗余）',
+                              `duration` INT DEFAULT 0 COMMENT '时长（秒）',
+                              `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '下载时间',
+                              PRIMARY KEY (`id`),
+                              UNIQUE KEY `uk_user_song` (`user_id`, `song_id`),
+                              KEY `idx_user_time` (`user_id`, `create_time` DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='下载记录表';
+
+-- 4.5 首页推荐位表
+DROP TABLE IF EXISTS `t_banner`;
+CREATE TABLE `t_banner` (
+                            `id` BIGINT NOT NULL AUTO_INCREMENT,
+                            `title` VARCHAR(100) NOT NULL COMMENT '标题',
+                            `subtitle` VARCHAR(200) DEFAULT NULL COMMENT '副标题',
+                            `image_url` VARCHAR(255) NOT NULL COMMENT '推荐图地址',
+                            `target_type` TINYINT NOT NULL DEFAULT 1 COMMENT '目标类型：1歌曲 2歌单 3歌手 4专辑',
+                            `target_id` BIGINT DEFAULT NULL COMMENT '目标ID',
+                            `sort` INT NOT NULL DEFAULT 0 COMMENT '排序，越小越靠前',
+                            `status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态：1展示 0隐藏',
+                            `is_deleted` TINYINT NOT NULL DEFAULT 0,
+                            `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                            PRIMARY KEY (`id`),
+                            KEY `idx_status_sort` (`status`, `sort`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='首页推荐位表';
+
 
 -- ============================================================
 -- 5. 歌单服务数据库 music_list_db

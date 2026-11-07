@@ -128,6 +128,8 @@ music:
         # 必须带 GET: 前缀，否则同前缀的写接口（如上报历史）也会被放行。
         - GET:/api/music/song/**
         - GET:/api/music/album/**
+        # 首页推荐位是公开内容
+        - GET:/api/music/banner/**
         - GET:/api/singer/**
         # 歌单只放行广场/热门/详情；/api/list/mine 需要登录，不能写成 /api/list/**
         - GET:/api/list/page
