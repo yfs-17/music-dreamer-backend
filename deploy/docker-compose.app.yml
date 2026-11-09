@@ -1,0 +1,144 @@
+# ============================================================
+# 业务服务 + 前端（基础设施见根目录 docker-compose.yml）
+#
+# 前置条件：
+#   1. 已执行 mvn clean package -DskipTests
+#   2. 已启动基础设施：docker compose up -d
+#   3. 根目录 .env 已配置 MySQL / OSS / JWT 等变量
+#
+# 启动：
+#   docker compose -f deploy/docker-compose.app.yml up -d --build
+#
+# 说明：
+#   - 使用基础设施 compose 创建的网络 music-dreamer_default
+#   - MySQL 在宿主机，容器通过 host.docker.internal 访问
+#   - 只有 gateway(9000) 和 frontend(80) 对外暴露
+# ============================================================
+name: music-dreamer-app
+
+x-service-common: &service-common
+  env_file:
+    - ../.env
+  environment:
+    NACOS_ADDR: music-nacos:8848
+    MYSQL_HOST: host.docker.internal
+    REDIS_HOST: music-redis
+    RABBITMQ_HOST: music-rabbitmq
+  extra_hosts:
+    # Linux 上让容器能解析 host.docker.internal；Docker Desktop 自带该映射
+    - "host.docker.internal:host-gateway"
+  restart: unless-stopped
+  networks:
+    - music-net
+
+services:
+  music-auth:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-auth/target/music-auth-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-auth:1.0.0
+
+  music-music:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-music/target/music-music-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-music:1.0.0
+
+  music-singer:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-singer/target/music-singer-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-singer:1.0.0
+
+  music-admin:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-admin/target/music-admin-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-admin:1.0.0
+
+  music-setting:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-setting/target/music-setting-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-setting:1.0.0
+
+  music-msg:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-msg/target/music-msg-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-msg:1.0.0
+
+  music-upload:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-upload/target/music-upload-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-upload:1.0.0
+
+  music-list:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-list/target/music-list-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-list:1.0.0
+
+  music-like:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-like/target/music-like-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-like:1.0.0
+
+  music-gateway:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        JAR_FILE: music-gateway/target/music-gateway-1.0.0-SNAPSHOT.jar
+    image: music-dreamer/music-gateway:1.0.0
+    ports:
+      - "9000:9000"
+
+  frontend:
+    build:
+      context: ../vue
+      dockerfile: Dockerfile
+    image: music-dreamer/frontend:1.0.0
+    ports:
+      - "80:80"
+    depends_on:
+      - music-gateway
+    restart: unless-stopped
+    networks:
+      - music-net
+
+networks:
+  music-net:
+    # 由根目录 docker-compose.yml 创建（project name = music-dreamer）
+    name: music-dreamer_default
+    external: true

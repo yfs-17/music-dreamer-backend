@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Element Plus 主题色覆盖                                             */
+/* ------------------------------------------------------------------ */
+/* 在 main.ts 里本文件是在 element-plus/dist/index.css 之后引入的，      */
+/* 所以这里的 :root 优先级更高。                                        */
+/* 只改 --el-color-primary 不够：light-3/5/7/8/9 与 dark-2 是各自独立   */
+/* 的变量，不同步改会出现"主按钮是红色、hover 变蓝色"的割裂感。          */
+:root {
+  --el-color-primary: #ec4141;
+  --el-color-primary-light-3: #f27a7a;
+  --el-color-primary-light-5: #f6a0a0;
+  --el-color-primary-light-7: #f9c6c6;
+  --el-color-primary-light-8: #fbd9d9;
+  --el-color-primary-light-9: #fdecec;
+  --el-color-primary-dark-2: #bd3434;
+}
+
+/* ------------------------------------------------------------------ */
+/* 全局尺寸变量                                                        */
+/* ------------------------------------------------------------------ */
+:root {
+  --app-header-height: 60px;
+  --app-player-height: 72px;
+  --app-sidebar-width: 210px;
+  --app-sidebar-collapsed-width: 64px;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+/*
+ * 常驻滚动条槽位。
+ * 页面高度不同，切换时竖向滚动条会出现/消失，内容宽度在 8px 之间跳变，
+ * 视觉上就是整页左右"抖一下"。预留槽位后宽度始终一致。
+ */
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
+body {
+  @apply bg-gray-50 text-gray-900 antialiased;
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* 滚动条                                                              */
+/* ------------------------------------------------------------------ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply rounded bg-gray-300;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* 路由切换过渡                                                        */
+/* ------------------------------------------------------------------ */
+/*
+ * 交叉淡入淡出：
+ *   - 不再做 translateY 位移，长页面上整块内容上下移动会显得"抖"
+ *   - 离场页 position:absolute 脱离文档流，避免 out-in 模式下的空白期
+ *     导致页面高度瞬间塌陷、滚动条闪一下
+ *   - 父容器需要 position:relative（各布局的 router-view 外层已加 relative）
+ */
+.fade-slide-enter-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-slide-leave-active {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.fade-slide-enter-from,
+.fade-slide-leave-to {
+  opacity: 0;
+}
+
+@layer components {
+  /* 前台页面统一的内容宽度 */
+  .page-container {
+    @apply mx-auto w-full max-w-[1200px] px-4;
+  }
+
+  /* 前台通用卡片容器 */
+  .card {
+    @apply rounded-xl border border-gray-200 bg-white;
+  }
+
+  /*
+   * 封面卡片网格。SkeletonGrid 必须复用这个类 ——
+   * 骨架和真实内容用不同的类就预告不出布局节奏，骨架屏等于白做。
+   */
+  .cover-grid {
+    @apply grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5;
+  }
+
+  /* 页面工具条：统计文案 + 排序 / 筛选 / 批量操作 */
+  .toolbar {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  /* 脚手架阶段的页面占位块。后台页面还在用，前台改完后一并清理 */
+  .page-placeholder {
+    @apply flex min-h-[240px] items-center justify-center rounded-lg border border-dashed border-gray-300 bg-white text-gray-400;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Element Plus 内部结构覆盖                                           */
+/* ------------------------------------------------------------------ */
+/*
+ * SongList 中"正在播放"那一行的高亮。
+ * 必须作用于 td：el-table 的行背景由 --el-table-tr-bg-color 驱动，
+ * 直接给 tr 加 bg-* 会被它覆盖掉。
+ */
+.el-table .is-playing td.el-table__cell {
+  background-color: var(--el-color-primary-light-9);
+}
+
+/*
+ * 后台主内容区自己滚动（el-main 是 overflow:auto），
+ * 页面高度变化时同样需要固定滚动条槽位，否则后台页面切换也会左右抖。
+ */
+.el-main {
+  scrollbar-gutter: stable;
+}
